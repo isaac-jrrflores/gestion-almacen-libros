@@ -1,0 +1,81 @@
+﻿@model IEnumerable<Proyecto_Experiencias.Models.Libro>
+
+@{
+    ViewData["Title"] = "Libros";
+}
+
+<div class="page-head">
+    <h1>Libros</h1>
+    @if (User.IsInRole(RolesApp.Gerente) || User.IsInRole(RolesApp.Gestor) || User.IsInRole(RolesApp.Organizador))
+{
+    <a asp-action="Create" class="btn btn-primary">Registrar libro</a>
+}
+</div>
+
+@if (!Model.Any())
+{
+    <div class="vacio">
+        <p>Todavía no hay libros registrados.</p>
+        <a asp-action="Create" class="btn btn-primary">Registrar el primero</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-books">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Título</th>
+                    <th>Autor</th>
+                    <th>Categoría</th>
+                    <th>Ubicación</th>
+                    <th>Stock</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var claseEstado = item.Estado == "Disponible" ? "estado-ok"
+                                    : item.Estado == "En traslado" ? "estado-move"
+                                    : "estado-alert";
+                    <tr>
+                        <td class="code">@item.Codigo</td>
+                        <td>@item.Titulo</td>
+                        <td>@item.Autor</td>
+                        <td>@item.IdCategoriaNavigation?.Nombre</td>
+                        <td>
+                            @if (item.IdUbicacionNavigation != null)
+                            {
+                                <span class="ubicacion">@item.IdUbicacionNavigation.Pasillo-@item.IdUbicacionNavigation.Estante-@item.IdUbicacionNavigation.Nivel</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Sin asignar</span>
+                            }
+                        </td>
+                        <td>@item.Stock</td>
+                        <td><span class="estado @claseEstado">@item.Estado</span></td>
+                        <td class="text-end">
+                            @if (User.IsInRole(RolesApp.Gerente) || User.IsInRole(RolesApp.Gestor) || User.IsInRole(RolesApp.Organizador))
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.IdLibro">Editar</a>
+                    
+                                <text> | </text>
+                            }
+                            <a asp-action="Details" asp-route-id="@item.IdLibro">Detalle</a>
+                            @if (User.IsInRole(RolesApp.Gerente))
+                            {
+                                <text> | </text>
+                    
+                                <a asp-action="Delete" asp-route-id="@item.IdLibro">Eliminar</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

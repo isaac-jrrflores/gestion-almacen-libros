@@ -1,0 +1,39 @@
+﻿@model Proyecto_Experiencias.Models.NuevoMensajeViewModel
+
+@{
+    ViewData["Title"] = "Nuevo mensaje";
+}
+
+<div class="page-head">
+    <h1>Nuevo mensaje</h1>
+</div>
+
+<form asp-action="Nuevo">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="ParaCorreo" class="form-label">Para</label>
+        <select asp-for="ParaCorreo" class="form-select" asp-items="ViewBag.Destinatarios">
+            <option value="">Selecciona un usuario</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Asunto" class="form-label">Asunto</label>
+        <input asp-for="Asunto" class="form-control" maxlength="100" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Contenido" class="form-label">Mensaje</label>
+        <textarea asp-for="Contenido" class="form-control" rows="6" maxlength="1000"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Enviar mensaje</button>
+    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

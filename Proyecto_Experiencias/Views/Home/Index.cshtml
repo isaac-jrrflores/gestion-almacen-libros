@@ -1,0 +1,92 @@
+﻿@model Proyecto_Experiencias.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Inicio";
+    var max = Model.PorCategoria.Any() ? Model.PorCategoria.Max(c => c.Unidades) : 1;
+    if (max == 0) { max = 1; }
+    string Etq(Ubicacion? u) => u == null ? "Sin asignar" : $"{u.Pasillo}-{u.Estante}-{u.Nivel}";
+}
+
+<div class="page-head">
+    <h1>Resumen del almacén</h1>
+    <span class="muted">@DateTime.Now.ToString("dd/MM/yyyy")</span>
+</div>
+
+<div class="resumen">
+    <div><div class="valor">@Model.TotalTitulos</div><div class="nombre">Títulos registrados</div></div>
+    <div><div class="valor">@Model.TotalUnidades</div><div class="nombre">Unidades en el almacén</div></div>
+    <div><div class="valor">@Model.TrasladosHoy</div><div class="nombre">Traslados de hoy</div></div>
+    <div><div class="valor">@Model.SinUbicacion</div><div class="nombre">Libros sin ubicación</div></div>
+</div>
+
+<div class="dash-grid">
+    <div>
+        <div class="panel">
+            <h2>Unidades por categoría</h2>
+            @if (!Model.PorCategoria.Any())
+            {
+                <p class="muted">Aún no hay libros registrados.</p>
+            }
+            @foreach (var c in Model.PorCategoria)
+            {
+                var pct = (int)Math.Round(c.Unidades * 100.0 / max);
+                <div class="barra-fila">
+                    <span>@c.Nombre</span>
+                    <div class="barra"><span style="width: @pct%"></span></div>
+                    <strong>@c.Unidades</strong>
+                </div>
+            }
+        </div>
+
+        <div class="panel">
+            <h2>Últimos traslados</h2>
+            @if (!Model.Recientes.Any())
+            {
+                <p class="muted">Todavía no hay traslados.</p>
+            }
+            else
+            {
+                <ul class="lista-simple">
+                    @foreach (var m in Model.Recientes)
+                    {
+                        <li>
+                            <span>
+                                @m.IdLibroNavigation?.Titulo<br />
+                                <span class="muted">de <span class="ubicacion">@Etq(m.UbicacionOrigenNavigation)</span> a <span class="ubicacion">@Etq(m.UbicacionDestinoNavigation)</span></span>
+                            </span>
+                            <span class="muted">@m.Fecha.ToString("dd/MM HH:mm")</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <div>
+        <div class="panel">
+            <h2>Stock bajo</h2>
+            @if (!Model.StockBajo.Any())
+            {
+                <p class="muted">Sin alertas de stock.</p>
+            }
+            else
+            {
+                <ul class="lista-simple">
+                    @foreach (var l in Model.StockBajo)
+                    {
+                        <li><span>@l.Codigo - @l.Titulo</span><strong>@l.Stock</strong></li>
+                    }
+                </ul>
+            }
+        </div>
+
+        <div class="panel">
+            <h2>Acciones rápidas</h2>
+            @if (User.IsInRole(RolesApp.Gerente) || User.IsInRole(RolesApp.Gestor) || User.IsInRole(RolesApp.Empaquetador))
+            {
+                <p><a asp-controller="Movimientos" asp-action="Create" class="btn btn-primary">Registrar traslado</a></p>
+            }
+            <p class="mb-0"><a asp-controller="Mensajes" asp-action="Nuevo" class="btn btn-primary">Nuevo mensaje</a></p>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,54 @@
+﻿@model Proyecto_Experiencias.Models.MensajeInterno
+
+@{
+    ViewData["Title"] = Model.Asunto;
+    var yo = User.Identity?.Name;
+}
+
+<div class="page-head">
+    <h1>@Model.Asunto</h1>
+    <a asp-action="Index" class="btn btn-link">Volver</a>
+</div>
+
+@if (TempData["Ok"] != null)
+{
+    <div class="alert alert-success">@TempData["Ok"]</div>
+}
+
+@if (Model.EstadoOrden == "Vencida")
+{
+    <div class="alert alert-danger">
+        <strong>Alerta Crítica SLA (100 % excedido):</strong> Esta orden venció el @Model.FechaLimiteSLA?.ToString("dd/MM/yyyy HH:mm").
+    </div>
+}
+else if (Model.AlertaPreventivaEnviada && Model.EstadoOrden != "Completada" && Model.EstadoOrden != "Derivada")
+{
+    <div class="alert alert-warning">
+        <strong>Alerta Preventiva SLA (75 % consumido):</strong> Tiempo límite próximo a vencer (@Model.FechaLimiteSLA?.ToString("dd/MM/yyyy HH:mm")).
+    </div>
+}
+
+<div class="panel">
+    <p class="muted">
+        De <strong>@Model.DeCorreo</strong> para <strong>@Model.ParaCorreo</strong>, el @Model.Fecha.ToString("dd/MM/yyyy HH:mm")
+        | Estado: <strong>@Model.EstadoOrden</strong>
+        @if (Model.FechaLimiteSLA.HasValue)
+        {
+            <span> | Límite SLA: <strong>@Model.FechaLimiteSLA.Value.ToString("dd/MM/yyyy HH:mm")</strong></span>
+        }
+    </p>
+    <p class="mensaje-cuerpo">@Model.Contenido</p>
+
+    <div class="d-flex gap-2 mt-3">
+        @if (Model.DeCorreo != yo)
+        {
+            <a asp-action="Nuevo" asp-route-para="@Model.DeCorreo" class="btn btn-primary">Responder / Derivar</a>
+        }
+        @if (Model.ParaCorreo == yo && Model.EstadoOrden != "Completada" && Model.EstadoOrden != "Derivada")
+        {
+            <form asp-action="Completar" asp-route-id="@Model.IdMensaje" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-success">Marcar como completada</button>
+            </form>
+        }
+    </div>
+</div>

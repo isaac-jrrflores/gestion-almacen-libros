@@ -1,0 +1,41 @@
+﻿@model Proyecto_Experiencias.Models.TrasladoViewModel
+
+@{
+    ViewData["Title"] = "Registrar traslado";
+}
+
+<div class="page-head">
+    <h1>Registrar traslado</h1>
+</div>
+
+<form asp-action="Create">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="IdLibro" class="form-label">Libro</label>
+        <select asp-for="IdLibro" class="form-select" asp-items="ViewBag.Libros">
+            <option value="">Selecciona un libro</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="IdUbicacionDestino" class="form-label">Ubicación de destino</label>
+        <select asp-for="IdUbicacionDestino" class="form-select" asp-items="ViewBag.Ubicaciones">
+            <option value="">Selecciona una ubicación</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Observacion" class="form-label">Observación</label>
+        <input asp-for="Observacion" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Registrar traslado</button>
+    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

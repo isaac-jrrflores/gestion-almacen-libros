@@ -1,0 +1,41 @@
+﻿@model IEnumerable<Proyecto_Experiencias.Models.Categorium>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<div class="page-head">
+    <h1>Categorías</h1>
+    <a asp-action="Create" class="btn btn-primary">Nueva categoría</a>
+</div>
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table table-books">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Nombre)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Nombre)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.IdCategoria">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.IdCategoria">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.IdCategoria">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

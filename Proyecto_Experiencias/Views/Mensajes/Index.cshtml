@@ -1,0 +1,65 @@
+﻿@model IEnumerable<Proyecto_Experiencias.Models.MensajeInterno>
+
+@{
+    ViewData["Title"] = "Mensajes";
+    var recibidos = (string)ViewBag.Bandeja == "recibidos";
+}
+
+<div class="page-head">
+    <h1>Mensajes y Órdenes</h1>
+    <a asp-action="Nuevo" class="btn btn-primary">Nuevo mensaje</a>
+</div>
+
+@if (TempData["Ok"] != null)
+{
+    <div class="alert alert-success">@TempData["Ok"]</div>
+}
+
+<div class="tabs">
+    <a asp-action="Index" asp-route-bandeja="recibidos" class="@(recibidos ? "active" : "")">Recibidos</a>
+    <a asp-action="Index" asp-route-bandeja="enviados" class="@(!recibidos ? "active" : "")">Enviados</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="vacio">
+        <p>@(recibidos ? "No tienes mensajes recibidos." : "Todavía no has enviado mensajes.")</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-books">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>@(recibidos ? "De" : "Para")</th>
+                    <th>Asunto</th>
+                    <th>Estado SLA</th>
+                    <th>Límite SLA</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model)
+                {
+                    var claseSla = m.EstadoOrden == "Vencida" ? "estado-alert"
+                                   : (m.AlertaPreventivaEnviada || m.EstadoOrden == "EnProceso") ? "estado-move"
+                                   : "estado-ok";
+                    <tr class="@(recibidos && !m.Leido ? "msg-nuevo" : "")">
+                        <td>@m.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@(recibidos ? m.DeCorreo : m.ParaCorreo)</td>
+                        <td>
+                            <a asp-action="Leer" asp-route-id="@m.IdMensaje">@m.Asunto</a>
+                            @if (m.AlertaPreventivaEnviada && m.EstadoOrden != "Vencida" && m.EstadoOrden != "Completada" && m.EstadoOrden != "Derivada")
+                            {
+                                <span class="ubicacion ms-1">75% SLA</span>
+                            }
+                        </td>
+                        <td><span class="estado @claseSla">@m.EstadoOrden</span></td>
+                        <td>@(m.FechaLimiteSLA.HasValue ? m.FechaLimiteSLA.Value.ToString("dd/MM/yyyy HH:mm") : "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

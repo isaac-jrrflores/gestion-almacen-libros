@@ -1,0 +1,70 @@
+﻿@model IEnumerable<Proyecto_Experiencias.Models.Movimiento>
+
+@{
+    ViewData["Title"] = "Traslados";
+}
+
+<div class="page-head">
+    <h1>Traslados</h1>
+    <a asp-action="Create" class="btn btn-primary">Registrar traslado</a>
+</div>
+
+@if (TempData["Ok"] != null)
+{
+    <div class="alert alert-success">@TempData["Ok"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="vacio">
+        <p>Todavía no hay traslados registrados.</p>
+        <a asp-action="Create" class="btn btn-primary">Registrar el primero</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-books">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Libro</th>
+                    <th>Origen</th>
+                    <th>Destino</th>
+                    <th>Cantidad</th>
+                    <th>Responsable</th>
+                    <th>Observación</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model)
+                {
+                    <tr>
+                        <td>@m.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@m.IdLibroNavigation?.Codigo - @m.IdLibroNavigation?.Titulo</td>
+                        <td>
+                            @if (m.UbicacionOrigenNavigation != null)
+                            {
+                                <span class="ubicacion">@(m.UbicacionOrigenNavigation.Pasillo + "-" + m.UbicacionOrigenNavigation.Estante + "-" + m.UbicacionOrigenNavigation.Nivel)</span>
+                            }
+                            else
+                            {
+
+                                <span class="text-muted">Sin asignar</span>
+                            }
+                        </td>
+                        <td>
+                            @if (m.UbicacionDestinoNavigation != null)
+                            {
+                                <span class="ubicacion">@(m.UbicacionDestinoNavigation.Pasillo + "-" + m.UbicacionDestinoNavigation.Estante + "-" + m.UbicacionDestinoNavigation.Nivel)</span>
+                            }
+                        </td>
+                        <td>@m.Cantidad</td>
+                        <td>@m.UsuarioCorreo</td>
+                        <td>@m.Observacion</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
